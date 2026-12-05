@@ -1,0 +1,6 @@
+# Python
+__pycache__/
+*.pyc
+# Deploy backups left on the server (not part of the mod)
+*.elite.bak
+*.rollback.sql

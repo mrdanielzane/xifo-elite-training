@@ -23,6 +23,13 @@ Fields of Valor zone into a repeatable boss-fight that augments your own gear.
 Higher-tier zones (Sky, sea, Limbus-era areas) give stronger augments. The system never
 touches a player's gear except the single piece they chose to trade.
 
+> **Note on balance:** the augment magnitudes are intentionally **tuned a bit above retail** so the
+> reward feels worth the fight on a modern private server. All of it is data in
+> `lua/elite_training_data.lua` (`E.scale`, `E.normalCap`, `E.rules`) — **other operators can retune it
+> to their own taste**, up, down, or back to a retail-ish feel, without touching engine code. The exact
+> per-chapter numbers, the full augment list, and the stat math are in
+> **[`docs/augment-reference.md`](docs/augment-reference.md)** (there is an HTML copy beside it).
+
 ---
 
 ## Why we built it the way we did
@@ -202,6 +209,9 @@ xifo-elite-training/
 ├── index.md                      ← install + how it works + how to use (for another AI)
 ├── notes.md                      ← config schema, augment mapping, caveats, uninstall
 ├── LICENSE                       ← GPL-3.0
+├── docs/
+│   ├── augment-reference.md       ← every augment, per-chapter scaling, the stat/display math
+│   └── augment-reference.html     ← same, as a styled page
 └── lua/
     ├── elite_training.lua         ← engine (trade → spawn → reward → augment pack)
     ├── elite_training_data.lua    ← data/config (zones, tiers, NM templates, augment pool, rules)

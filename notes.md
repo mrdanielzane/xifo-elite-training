@@ -186,3 +186,4 @@ Known-good ideas from review, left for a future version so nothing untested ship
 | Per-zone NPC script (generated) | `scripts/zones/<Zone>/npcs/Field_Parchment.lua` |
 | Installer | `deploy_elite.py` (`--check`, `--undo`) |
 | Determinism test | `elite_training.selftest.py` |
+| **Full augment reference** (every augment, per-chapter scaling, stat/display math) | `docs/augment-reference.md` / `.html` |

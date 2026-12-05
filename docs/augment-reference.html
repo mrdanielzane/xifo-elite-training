@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elite Training — Augment Reference</title>
+<style>
+ :root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1d212b; --ink:#e7ebf0; --mut:#9aa4b2;
+  --line:#2a303c; --accent:#7cc4ff; --good:#6cd08a; --bad:#ef6f6f; --mid:#d9b25a;
+  --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+ }
+ @media (prefers-color-scheme: light){
+  :root{--bg:#f6f7f9;--panel:#fff;--panel2:#f0f2f5;--ink:#1a1f28;--mut:#5b6472;
+   --line:#e2e6ec;--accent:#1769c0;--good:#2e8b4f;--bad:#c0392b;--mid:#9a7a1e;}
+ }
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+ .wrap{max-width:1040px;margin:0 auto;padding:40px 22px 80px}
+ h1{font-size:30px;margin:0 0 6px;letter-spacing:-.01em}
+ .sub{color:var(--mut);font-size:15px;margin:0 0 26px}
+ h2{font-size:21px;margin:40px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+ h3{font-size:16px;margin:22px 0 8px;color:var(--accent)}
+ p{margin:10px 0} ul{margin:10px 0 10px 2px;padding-left:20px} li{margin:4px 0}
+ code{font-family:var(--mono);font-size:.88em;background:var(--panel2);
+  padding:1px 5px;border-radius:5px}
+ pre{background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+  padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.5}
+ .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:4px 20px 18px;margin:16px 0}
+ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+ th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+ thead th{color:var(--mut);font-weight:600;font-size:12.5px;text-transform:uppercase;
+  letter-spacing:.03em;border-bottom:2px solid var(--line)}
+ td.n,th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+ td.c,th.c{text-align:center}
+ td.aug{font-weight:600}
+ td.note{color:var(--mut);font-size:13px}
+ .nm{color:var(--mut);font-style:italic}
+ td.zones{font-size:13px}
+ tbody tr:hover{background:var(--panel2)}
+ table.grid tbody tr:nth-child(odd){background:rgba(127,160,200,.045)}
+ tr.ok td.c{color:var(--good);font-weight:700}
+ tr.bad td.c{color:var(--bad);font-weight:700}
+ tr.mid td.c{color:var(--mid)}
+ .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--mut);margin-right:6px}
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+ @media(max-width:720px){.two{grid-template-columns:1fr}}
+ .scale-wrap{overflow-x:auto}
+ .foot{color:var(--mut);font-size:13px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+ a{color:var(--accent)}
+</style></head>
+<body><div class="wrap">
+<h1>Elite Training &mdash; Augment Reference</h1>
+<p class="sub">Every augment the Fields of Valor <b>Elite Training</b> reward can roll, how magnitudes
+scale by chapter, and the item/display math &mdash; computed from the engine's own formulas.</p>
+<p><span class="pill">part of mrdanielzane/xifo-elite-training</span>
+<span class="pill">see README &middot; index.md &middot; notes.md</span></p>
+
+<h2>1. How a reward is built</h2>
+<div class="card"><p>Defeat a zone's Elite NM, claim the brown casket, and the traded gear returns
+augmented. The set is built by <code>E.rollAugments(tier, isRandom, isWeapon)</code>:</p>
+<ul>
+<li>Pick the pool set for the mode (Normal or Random Playstyle).</li>
+<li>Drop weapon-only augments (<code>DMG+</code>, <code>DMG-</code>) unless the item is a weapon.</li>
+<li>Choose a count &mdash; <b>1&ndash;3</b>, plus a <b>+15%</b> chance of a 4th in Random Playstyle.</li>
+<li>Per slot, Random Playstyle has a <b>~8%</b> chance the augment is cursed; otherwise a normal
+augment is picked and its value rolled.</li>
+<li>No augment id repeats within one reward.</li>
+</ul>
+<p>Each augment is an <b>id + a value</b>. The id fixes <i>what</i> it is and its displayed text (from
+the client DAT); the rolled value is <i>what makes one id scale</i> from a small Introduction bonus to a
+big Chapter&nbsp;7 one.</p></div>
+
+<h2>2. The two modes</h2>
+<table><thead><tr><th></th><th>Normal</th><th>Random Playstyle</th></tr></thead><tbody>
+<tr><td class="aug">Pools</td><td>Weapon DMG, Main, Sub, Resist, Defensive (1&ndash;5)</td>
+<td>All of those <b>+ Trait% and Trait flat</b> (1&ndash;6)</td></tr>
+<tr><td class="aug">Count</td><td>1&ndash;3</td><td>1&ndash;3, +15% chance of a 4th</td></tr>
+<tr><td class="aug">Magnitude</td><td>small <b>fixed caps</b>, no chapter scaling</td>
+<td><b>scales by chapter</b> (Intro &rarr; Ch&nbsp;7, ~&times;5)</td></tr>
+<tr><td class="aug">Cursed augments</td><td>never</td><td>~8% per augment</td></tr>
+<tr><td class="aug">Trait augments</td><td>never</td><td>Double/Triple/Quad Attack, Haste%, etc.</td></tr>
+</tbody></table>
+<p>Mode comes from the server's <code>xi.hardcore</code> playstyle (<code>RANDOM</code>); otherwise the
+Normal roll is used.</p>
+
+<h2>3. Every augment, by category</h2>
+<h3>1. Weapon Damage</h3><table class='grid'><thead><tr><th class='n'>id</th><th>Augment</th><th class='n'>mod</th><th>Band</th><th class='c'>Wpn-only</th><th>Notes</th></tr></thead><tbody><tr><td class='n'>740</td><td class='aug'>DMG+</td><td class='n'>287</td><td><code>weaponDmg</code></td><td class='c'>yes</td><td class='note'>Base weapon damage. Rolls ONLY on a weapon.</td></tr></tbody></table><h3>2. Main Stats</h3><table class='grid'><thead><tr><th class='n'>id</th><th>Augment</th><th class='n'>mod</th><th>Band</th><th class='c'>Wpn-only</th><th>Notes</th></tr></thead><tbody><tr><td class='n'>512</td><td class='aug'>STR+</td><td class='n'>8</td><td><code>mainStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>513</td><td class='aug'>DEX+</td><td class='n'>9</td><td><code>mainStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>514</td><td class='aug'>VIT+</td><td class='n'>10</td><td><code>mainStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>515</td><td class='aug'>AGI+</td><td class='n'>11</td><td><code>mainStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>516</td><td class='aug'>INT+</td><td class='n'>12</td><td><code>mainStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>517</td><td class='aug'>MND+</td><td class='n'>13</td><td><code>mainStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>518</td><td class='aug'>CHR+</td><td class='n'>14</td><td><code>mainStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr></tbody></table><h3>3. Sub Stats</h3><table class='grid'><thead><tr><th class='n'>id</th><th>Augment</th><th class='n'>mod</th><th>Band</th><th class='c'>Wpn-only</th><th>Notes</th></tr></thead><tbody><tr><td class='n'>23</td><td class='aug'>Accuracy+</td><td class='n'>25</td><td><code>subStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>25</td><td class='aug'>Attack+</td><td class='n'>23</td><td><code>subStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>31</td><td class='aug'>Evasion+</td><td class='n'>68</td><td><code>subStat</code></td><td class='c'>&middot;</td><td class='note'></td></tr></tbody></table><h3>4. Resists (status-ailment resistance)</h3><table class='grid'><thead><tr><th class='n'>id</th><th>Augment</th><th class='n'>mod</th><th>Band</th><th class='c'>Wpn-only</th><th>Notes</th></tr></thead><tbody><tr><td class='n'>176</td><td class='aug'>Resist Sleep+</td><td class='n'>240</td><td><code>resist</code></td><td class='c'>&middot;</td><td class='note'>client-verified</td></tr><tr><td class='n'>177</td><td class='aug'>Resist Poison+</td><td class='n'>241</td><td><code>resist</code></td><td class='c'>&middot;</td><td class='note'>client-verified</td></tr><tr><td class='n'>178</td><td class='aug'>Resist Paralyze+</td><td class='n'>242</td><td><code>resist</code></td><td class='c'>&middot;</td><td class='note'>client-verified</td></tr><tr><td class='n'>179</td><td class='aug'>Resist Blind+</td><td class='n'>243</td><td><code>resist</code></td><td class='c'>&middot;</td><td class='note'>client-verified</td></tr><tr><td class='n'>180</td><td class='aug'>Resist Silence+</td><td class='n'>244</td><td><code>resist</code></td><td class='c'>&middot;</td><td class='note'>client-verified</td></tr></tbody></table><h3>5. Defensive (damage-taken reduction, shown as -N%)</h3><table class='grid'><thead><tr><th class='n'>id</th><th>Augment</th><th class='n'>mod</th><th>Band</th><th class='c'>Wpn-only</th><th>Notes</th></tr></thead><tbody><tr><td class='n'>71</td><td class='aug'>Damage Taken</td><td class='n'>160</td><td><code>defensive</code></td><td class='c'>&middot;</td><td class='note'>all damage; x1 steps (every %)</td></tr><tr><td class='n'>1155</td><td class='aug'>Physical Damage Taken</td><td class='n'>161</td><td><code>defensive</code></td><td class='c'>&middot;</td><td class='note'>x2 steps (even % only)</td></tr><tr><td class='n'>1156</td><td class='aug'>Magic Damage Taken</td><td class='n'>163</td><td><code>defensive</code></td><td class='c'>&middot;</td><td class='note'>x2 steps (even % only)</td></tr></tbody></table><h3>6a. Trait % (Random Playstyle only)</h3><table class='grid'><thead><tr><th class='n'>id</th><th>Augment</th><th class='n'>mod</th><th>Band</th><th class='c'>Wpn-only</th><th>Notes</th></tr></thead><tbody><tr><td class='n'>143</td><td class='aug'>Double Attack+%</td><td class='n'>288</td><td><code>traitPct</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>144</td><td class='aug'>Triple Attack+%</td><td class='n'>302</td><td><code>traitPct</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>354</td><td class='aug'>Quadruple Attack+%</td><td class='n'>430</td><td><code>traitPct</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>351</td><td class='aug'>Quick Magic+%</td><td class='n'>909</td><td><code>traitPct</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>49</td><td class='aug'>Haste+%</td><td class='n'>384</td><td><code>traitPct</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>140</td><td class='aug'>Fast Cast+%</td><td class='n'>170</td><td><code>traitPct</code></td><td class='c'>&middot;</td><td class='note'></td></tr></tbody></table><h3>6b. Trait flat (Random Playstyle only)</h3><table class='grid'><thead><tr><th class='n'>id</th><th>Augment</th><th class='n'>mod</th><th>Band</th><th class='c'>Wpn-only</th><th>Notes</th></tr></thead><tbody><tr><td class='n'>142</td><td class='aug'>Store TP+</td><td class='n'>73</td><td><code>traitFlat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>146</td><td class='aug'>Dual Wield+</td><td class='n'>259</td><td><code>traitFlat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>198</td><td class='aug'>Zanshin+</td><td class='n'>306</td><td><code>traitFlat</code></td><td class='c'>&middot;</td><td class='note'></td></tr><tr><td class='n'>195</td><td class='aug'>Subtle Blow+</td><td class='n'>289</td><td><code>traitFlat</code></td><td class='c'>&middot;</td><td class='note'></td></tr></tbody></table>
+<h3>Cursed / negative pool <span class="nm">(Random Playstyle only, ~8% per augment)</span></h3>
+<table class="grid"><thead><tr><th class="n">id</th><th>Augment</th><th class="n">Value</th>
+<th class="c">Wpn-only</th></tr></thead><tbody><tr><td class='n'>46</td><td class='aug'>DMG-</td><td class='n'>-1</td><td class='c'>yes</td></tr><tr><td class='n'>512</td><td class='aug'>STR-</td><td class='n'>-2</td><td class='c'>&middot;</td></tr><tr><td class='n'>513</td><td class='aug'>DEX-</td><td class='n'>-2</td><td class='c'>&middot;</td></tr><tr><td class='n'>514</td><td class='aug'>VIT-</td><td class='n'>-2</td><td class='c'>&middot;</td></tr><tr><td class='n'>50</td><td class='aug'>Slow+</td><td class='n'>+1</td><td class='c'>&middot;</td></tr></tbody></table>
+<p class="sub"><code>Slow+</code> stores a positive value because the Slow modifier is itself
+detrimental; <code>DMG-</code> only appears on weapons.</p>
+
+<h2>4. Magnitude by chapter</h2>
+<div class="card"><p style="margin:10px 0"><b>Note:</b> these magnitudes are intentionally <b>tuned a bit
+above retail</b> so the reward feels worth the fight on a modern private server. Every value here is data
+in <code>elite_training_data.lua</code> (<code>E.scale</code>, <code>E.normalCap</code>,
+<code>E.rules</code>) &mdash; an operator can dial it up, down, or back to a retail-ish feel without
+touching engine code.</p></div>
+<p>In Random Playstyle, each band's rolled value is interpolated from its Introduction range to its
+Chapter&nbsp;7 range, then a random integer in that range is taken:</p>
+<pre>lo(tier) = round( lo0 + (lo7 - lo0) * tier/7 )
+hi(tier) = round( hi0 + (hi7 - hi0) * tier/7 )
+value    = random integer in [lo(tier), hi(tier)]</pre>
+<p>Each cell is the <b>value range rolled at that chapter</b>:</p>
+<div class="scale-wrap"><table class="grid"><thead><tr><th>Band</th><th class='n'>Intro</th><th class='n'>Ch 1</th><th class='n'>Ch 2</th><th class='n'>Ch 3</th><th class='n'>Ch 4</th><th class='n'>Ch 5</th><th class='n'>Ch 6</th><th class='n'>Ch 7</th></tr></thead>
+<tbody><tr><td class='aug'>Weapon DMG+</td><td class='n'>1-2</td><td class='n'>2-4</td><td class='n'>3-6</td><td class='n'>4-8</td><td class='n'>5-9</td><td class='n'>6-11</td><td class='n'>7-13</td><td class='n'>8-15</td></tr><tr><td class='aug'>Main stat +</td><td class='n'>1-2</td><td class='n'>2-3</td><td class='n'>3-5</td><td class='n'>4-6</td><td class='n'>4-8</td><td class='n'>5-9</td><td class='n'>6-11</td><td class='n'>7-12</td></tr><tr><td class='aug'>Sub stat +</td><td class='n'>2-4</td><td class='n'>3-6</td><td class='n'>5-9</td><td class='n'>6-11</td><td class='n'>8-13</td><td class='n'>9-15</td><td class='n'>11-18</td><td class='n'>12-20</td></tr><tr><td class='aug'>Resist +</td><td class='n'>1-3</td><td class='n'>2-5</td><td class='n'>4-8</td><td class='n'>5-10</td><td class='n'>6-13</td><td class='n'>7-15</td><td class='n'>9-18</td><td class='n'>10-20</td></tr><tr><td class='aug'>Dmg-taken -%</td><td class='n'>1-2</td><td class='n'>2-3</td><td class='n'>2-4</td><td class='n'>3-5</td><td class='n'>4-5</td><td class='n'>5-6</td><td class='n'>5-7</td><td class='n'>6-8</td></tr><tr><td class='aug'>Trait +%</td><td class='n'>1-2</td><td class='n'>2-3</td><td class='n'>3-4</td><td class='n'>4-5</td><td class='n'>4-6</td><td class='n'>5-7</td><td class='n'>6-8</td><td class='n'>7-9</td></tr><tr><td class='aug'>Trait flat +</td><td class='n'>1</td><td class='n'>1-2</td><td class='n'>2</td><td class='n'>2-3</td><td class='n'>2-3</td><td class='n'>2-4</td><td class='n'>3-4</td><td class='n'>3-5</td></tr></tbody></table></div>
+<p><b>Normal mode</b> ignores the table above and rolls <code>random(1, cap)</code>:</p>
+<table><thead><tr><th>Band</th><th>Weapon DMG+</th><th>Main stat +</th><th>Sub stat +</th><th>Resist +</th><th>Dmg-taken -%</th></tr></thead><tbody><tr><td class="aug">cap</td><td class='n'>3</td><td class='n'>3</td><td class='n'>5</td><td class='n'>3</td><td class='n'>2</td></tr></tbody></table>
+<p class="sub">(Trait bands never appear in Normal mode.)</p>
+
+<h2>5. How the value becomes the number you see</h2>
+<div class="card">
+<p>The client renders an augment as <b><code>(power + 1) &times; scale</code></b>, where
+<code>scale = mult/100</code> (mult 0 or 100 &rarr; &times;1; mult 200 &rarr; &times;2). To display a
+value <code>v</code> the engine stores <code>power = round(v/scale) - 1</code>:</p>
+<ul>
+<li><b>Most augments</b> (mult 0): stored <code>power = v-1</code>, so the item shows exactly the rolled
+value.</li>
+<li><b>Physical / Magic Damage Taken</b> (mult 200): shown in <b>&times;2 steps</b> &mdash; <b>even
+percentages only</b> (a roll of 7 displays as 8).</li>
+<li><b>Defensive</b> augments read as a reduction, echoed as <b><code>-N%</code></b>.</li>
+<li><b>Cursed</b> augments keep their explicit signed value (<code>STR-2</code>).</li>
+</ul>
+<p>The claim echo uses these <i>displayed</i> values, so chat always matches the item.</p></div>
+
+<h2>6. Damage-taken augments (DT / PDT / BDT / MDT) &mdash; the multiplier &ldquo;fraction&rdquo; math</h2>
+<p>The defensive augments reduce incoming damage, and they do <b>not</b> all turn a rolled value into a
+percentage the same way. This is the one place the augment math is a <i>fraction</i>, so it is worth
+spelling out.</p>
+<p><b>The damage-taken mod family</b> (the server modifier each augment applies):</p>
+<table class="grid"><thead><tr><th class="n">mod</th><th>Modifier</th><th class="c">Short</th>
+<th>Covers</th><th>Augment id in pool</th><th class="n">multiplier</th><th class="c">scale</th></tr></thead>
+<tbody><tr><td class='n'>160</td><td class='aug'>Damage Taken</td><td class='c'>DT</td><td>all damage (umbrella)</td><td>71 <span class='nm'>(Damage Taken)</span></td><td class='n'>0</td><td class='c'>&times;1</td></tr><tr><td class='n'>161</td><td class='aug'>Physical Damage Taken</td><td class='c'>PDT</td><td>physical hits</td><td>1155 <span class='nm'>(Physical Damage Taken)</span></td><td class='n'>200</td><td class='c'>&times;2</td></tr><tr class='mid'><td class='n'>162</td><td class='aug'>Breath Damage Taken</td><td class='c'>BDT</td><td>breath attacks</td><td><span class='nm'>&mdash; (not in shipped pool)</span></td><td class='n'>&mdash;</td><td class='c'>&mdash;</td></tr><tr><td class='n'>163</td><td class='aug'>Magic Damage Taken</td><td class='c'>MDT</td><td>magic damage</td><td>1156 <span class='nm'>(Magic Damage Taken)</span></td><td class='n'>200</td><td class='c'>&times;2</td></tr></tbody></table>
+<p class="sub"><b>BDT (mod 162, Breath Damage Taken)</b> is a real family member but is <b>not in the
+shipped pool</b> &mdash; only DT, PDT and MDT roll. A BDT augment added later follows the same math as
+whatever multiplier its id carries.</p>
+<div class="card">
+<p><b>The fraction.</b> The client renders a damage-taken augment as:</p>
+<pre>displayed % = (power + 1) &times; (multiplier / 100)</pre>
+<p><code>multiplier / 100</code> is the fraction (a scale factor). The three shipped augments split into
+two cases:</p>
+<ul>
+<li><b>Damage Taken</b> (id 71, mult 0 &rarr; &times;1): one power step = <b>1%</b>; lands on
+<b>every integer percent</b>.</li>
+<li><b>Physical / Magic Damage Taken</b> (ids 1155 / 1156, mult 200 &rarr; &times;2): one power step =
+<b>2%</b>; lands on <b>even percentages only</b> (2, 4, 6, 8&hellip;).</li>
+</ul>
+<p><b>Storing a target value.</b> The engine inverts the formula (<code>packAug</code>), with rounding
+<code>round(x) = floor(x + 0.5)</code>:</p>
+<pre>power = round( v / scale ) - 1      (clamped 0..31)
+shown = (power + 1) &times; scale</pre>
+</div>
+<div class="two">
+<div><p>Mapping a rolled value <code>v</code> through the math &mdash; note how the &times;2 column
+collapses two rolls onto one even step:</p>
+<table class="grid"><thead><tr><th class="n">rolled v</th><th class="n">&times;1 power</th>
+<th class="n">&times;1 shown</th><th class="n">&times;2 power</th><th class="n">&times;2 shown</th></tr></thead>
+<tbody><tr><td class='n'>1</td><td class='n'>0</td><td class='n'>1%</td><td class='n'>0</td><td class='n'>2%</td></tr><tr><td class='n'>2</td><td class='n'>1</td><td class='n'>2%</td><td class='n'>0</td><td class='n'>2%</td></tr><tr><td class='n'>3</td><td class='n'>2</td><td class='n'>3%</td><td class='n'>1</td><td class='n'>4%</td></tr><tr><td class='n'>4</td><td class='n'>3</td><td class='n'>4%</td><td class='n'>1</td><td class='n'>4%</td></tr><tr><td class='n'>5</td><td class='n'>4</td><td class='n'>5%</td><td class='n'>2</td><td class='n'>6%</td></tr><tr><td class='n'>6</td><td class='n'>5</td><td class='n'>6%</td><td class='n'>2</td><td class='n'>6%</td></tr><tr><td class='n'>7</td><td class='n'>6</td><td class='n'>7%</td><td class='n'>3</td><td class='n'>8%</td></tr><tr><td class='n'>8</td><td class='n'>7</td><td class='n'>8%</td><td class='n'>3</td><td class='n'>8%</td></tr></tbody></table></div>
+<div><p>Per chapter, the defensive band rolls <code>v</code> in these ranges, which then display as:</p>
+<table class="grid"><thead><tr><th>Chapter</th><th class="n">rolled v</th><th class="n">DT (&times;1) reduction</th>
+<th class="n">PDT/MDT (&times;2) reduction</th></tr></thead><tbody><tr><td>Introduction</td><td class='n'>1-2</td><td class='n'>1-2%</td><td class='n'>2%</td></tr><tr><td>Chapter 1</td><td class='n'>2-3</td><td class='n'>2-3%</td><td class='n'>2 or 4%</td></tr><tr><td>Chapter 2</td><td class='n'>2-4</td><td class='n'>2-4%</td><td class='n'>2 or 4%</td></tr><tr><td>Chapter 3</td><td class='n'>3-5</td><td class='n'>3-5%</td><td class='n'>4 or 6%</td></tr><tr><td>Chapter 4</td><td class='n'>4-5</td><td class='n'>4-5%</td><td class='n'>4 or 6%</td></tr><tr><td>Chapter 5</td><td class='n'>5-6</td><td class='n'>5-6%</td><td class='n'>6%</td></tr><tr><td>Chapter 6</td><td class='n'>5-7</td><td class='n'>5-7%</td><td class='n'>6 or 8%</td></tr><tr><td>Chapter 7</td><td class='n'>6-8</td><td class='n'>6-8%</td><td class='n'>6 or 8%</td></tr></tbody></table></div>
+</div>
+<p><b>Direction / sign.</b> These are <i>reductions</i>. The augment id itself carries the &ldquo;minus&rdquo;
+direction (its <code>augments.sql</code> value is <code>-1</code>), so the engine stores a <b>positive
+magnitude</b> and the echo formats it as <b><code>-N%</code></b> (e.g. <code>Physical Damage Taken -8%</code>).
+Do <b>not</b> also negate the value in code &mdash; an earlier build did, and combined with the multiplier
+it produced a nonsense <code>-64%</code>. Classification is verified against <code>augments.sql</code>:
+<b>160 = DT (umbrella), 161 = PDT (physical only, distinct from the umbrella), 162 = BDT, 163 = MDT</b> &mdash;
+1155&rarr;161 and 1156&rarr;163, so they are not mis-tagged as the umbrella.</p>
+
+<h2>7. The resist block &mdash; why only five ship</h2>
+<p>The id&rarr;text map is the <b>client DAT</b>; the effect is <code>server/sql/augments.sql</code>;
+our label is the data file. All three must agree. Windower's client-extracted augment table shows this
+build's <code>augments.sql</code> disagrees with the client from id 181 up &mdash; and not by a clean
+offset (181/182 swapped, 183+ scrambled):</p>
+<div class="two">
+<table class="grid"><thead><tr><th class="n">id</th><th>Client shows</th><th>augments.sql effect</th>
+<th class="c">Agree</th></tr></thead><tbody><tr class='ok'><td class='n'>176</td><td class='aug'>Resist Sleep</td><td>Sleep (240)</td><td class='c'>yes</td></tr><tr class='ok'><td class='n'>177</td><td class='aug'>Resist Poison</td><td>Poison (241)</td><td class='c'>yes</td></tr><tr class='ok'><td class='n'>178</td><td class='aug'>Resist Paralyze</td><td>Paralyze (242)</td><td class='c'>yes</td></tr><tr class='ok'><td class='n'>179</td><td class='aug'>Resist Blind</td><td>Blind (243)</td><td class='c'>yes</td></tr><tr class='ok'><td class='n'>180</td><td class='aug'>Resist Silence</td><td>Silence (244)</td><td class='c'>yes</td></tr><tr class='bad'><td class='n'>181</td><td class='aug'>Resist Petrify</td><td>Virus (245)</td><td class='c'>no</td></tr><tr class='bad'><td class='n'>182</td><td class='aug'>Resist Virus</td><td>Petrify (246)</td><td class='c'>no</td></tr><tr class='bad'><td class='n'>183</td><td class='aug'>Resist Curse</td><td>Bind (247)</td><td class='c'>no</td></tr><tr class='bad'><td class='n'>184</td><td class='aug'>Resist Stun</td><td>Curse (248)</td><td class='c'>no</td></tr><tr class='bad'><td class='n'>185</td><td class='aug'>Resist Bind</td><td>Gravity (249)</td><td class='c'>no</td></tr><tr class='bad'><td class='n'>186</td><td class='aug'>Resist Gravity</td><td>Slow (250)</td><td class='c'>no</td></tr><tr class='bad'><td class='n'>187</td><td class='aug'>Resist Slow</td><td>Stun (251)</td><td class='c'>no</td></tr><tr class='mid'><td class='n'>188</td><td class='aug'>Resist Charm</td><td>- (none in sql)</td><td class='c'>-</td></tr></tbody></table>
+<div><p>Only <b>176&ndash;180</b> agree on all three sides, so those five ship. To enable the rest,
+correct each id's mod in <code>augments.sql</code> (re-import + restart) and add the ids to
+<code>E.pool.resist</code> with labels matching the client column:</p>
+<table><thead><tr><th>id (client stat)</th><th class="n">set mod to</th></tr></thead>
+<tbody><tr><td>181 Petrify</td><td class='n'>246</td></tr><tr><td>182 Virus</td><td class='n'>245</td></tr><tr><td>183 Curse</td><td class='n'>248</td></tr><tr><td>184 Stun</td><td class='n'>251</td></tr><tr><td>185 Bind</td><td class='n'>247</td></tr><tr><td>186 Gravity</td><td class='n'>249</td></tr><tr><td>187 Slow</td><td class='n'>250</td></tr></tbody></table></div>
+</div>
+
+<h2>8. Worked examples</h2>
+<div class="two">
+<div class="card"><h3>Ch 7 &middot; Random &middot; weapon</h3><ul>
+<li><code>DMG+</code> 11 &rarr; <b>DMG+11</b> <span class="nm">(8&ndash;15)</span></li>
+<li><code>Double Attack+%</code> 8 &rarr; <b>Double Attack +8%</b> <span class="nm">(7&ndash;9)</span></li>
+<li><code>Magic Damage Taken</code> 7 &rarr; <b>Magic DT -8%</b> <span class="nm">(&times;2 rounds up)</span></li>
+</ul></div>
+<div class="card"><h3>Introduction &middot; Normal &middot; body</h3><ul>
+<li><code>VIT+</code> 2 &rarr; <b>VIT+2</b> <span class="nm">(cap 3)</span></li>
+<li><code>Resist Sleep+</code> 1 &rarr; <b>Resist Sleep+1</b> <span class="nm">(cap 3)</span></li>
+</ul></div>
+</div>
+
+<h2>9. Where each tier lives</h2>
+<div class="scale-wrap"><table class="grid"><thead><tr><th class="n">Tier</th><th>Chapter</th>
+<th>Item cap</th><th class="n">NM Lv</th><th>Zones (NM)</th></tr></thead><tbody><tr><td class='n'>0</td><td>Introduction</td><td>Lv5-10</td><td class='n'>12</td><td class='zones'>North Gustaberg <span class='nm'>(Deathly Stinger)</span>; South Gustaberg <span class='nm'>(Grylio)</span>; West Ronfaure <span class='nm'>(Gougetooth Ganzaga)</span>; East Ronfaure <span class='nm'>(Gawky Gawain)</span>; West Sarutabaruta <span class='nm'>(Bakru)</span>; East Sarutabaruta <span class='nm'>(Bolster)</span></td></tr><tr><td class='n'>1</td><td>Chapter 1</td><td>Lv15-20</td><td class='n'>20</td><td class='zones'>La Theine Plateau <span class='nm'>(Zagh)</span>; Konschtat Highlands <span class='nm'>(Thunderhead)</span>; Tahrongi Canyon <span class='nm'>(Allocamelus)</span>; Buburimu Peninsula <span class='nm'>(Ketos)</span>; Valkurm Dunes <span class='nm'>(Blue Bascinet)</span></td></tr><tr><td class='n'>2</td><td>Chapter 2</td><td>Lv25-30</td><td class='n'>30</td><td class='zones'>Jugner Forest <span class='nm'>(Kumbaba)</span>; Meriphataud Mountains <span class='nm'>(Tsaagan)</span>; Pashhow Marshlands <span class='nm'>(Ballistosporer)</span>; Qufim Island <span class='nm'>(Malefic Fencer)</span></td></tr><tr><td class='n'>3</td><td>Chapter 3</td><td>Lv35-40</td><td class='n'>40</td><td class='zones'>Batallia Downs <span class='nm'>(Lanky Lenglen)</span>; Rolanberry Fields <span class='nm'>(Urayuli)</span>; Sauromugue Champaign <span class='nm'>(Balam-Agab)</span>; Beaucedine Glacier <span class='nm'>(Plumbago)</span></td></tr><tr><td class='n'>4</td><td>Chapter 4</td><td>Lv45-50</td><td class='n'>50</td><td class='zones'>Xarcabard <span class='nm'>(Kulili)</span>; Behemoth&#x27;s Dominion <span class='nm'>(Gudanna)</span></td></tr><tr><td class='n'>5</td><td>Chapter 5</td><td>Lv55-60</td><td class='n'>60</td><td class='zones'>Eastern Altepa Desert <span class='nm'>(Satyral)</span>; Yuhtunga Jungle <span class='nm'>(Nutcracker)</span>; The Sanctuary of Zi&#x27;Tah <span class='nm'>(Ruebezahl)</span></td></tr><tr><td class='n'>6</td><td>Chapter 6</td><td>Lv65-70</td><td class='n'>70</td><td class='zones'>Western Altepa Desert <span class='nm'>(Monarca de Altepa)</span>; Yhoator Jungle <span class='nm'>(Kedgebelly Kate)</span>; Cape Teriggan <span class='nm'>(Kaneakeluh)</span>; Ro&#x27;Maeve <span class='nm'>(Jackpot)</span></td></tr><tr><td class='n'>7</td><td>Chapter 7</td><td>Lv75</td><td class='n'>78</td><td class='zones'>Valley of Sorrows <span class='nm'>(Skahnowa)</span>; Ru&#x27;Aun Gardens <span class='nm'>(Eraser)</span></td></tr></tbody></table></div>
+
+<p class="foot">Generated from the live engine formulas (<code>elite_training.lua</code> /
+<code>elite_training_data.lua</code>). If you change <code>E.scale</code>, <code>E.normalCap</code>,
+<code>E.pool</code>, or <code>E.rules</code>, regenerate this reference so it stays truthful.</p>
+</div></body></html>

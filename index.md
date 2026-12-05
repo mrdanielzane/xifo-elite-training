@@ -197,3 +197,8 @@ Everything is in `elite_training_data.lua`:
 
 After editing a `.lua` file, restart the server (Lua modules load at boot). After a launcher
 update, re-run the deploy script (§3).
+
+For a complete breakdown of **every augment, the per-chapter magnitude tables, and the stat/display
+math** (including the Damage-Taken multiplier behaviour), see
+**[`docs/augment-reference.md`](docs/augment-reference.md)** (HTML copy beside it). Note the magnitudes
+ship **tuned a bit above retail** and are fully configurable in `elite_training_data.lua`.

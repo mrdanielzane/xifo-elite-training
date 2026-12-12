@@ -47,6 +47,8 @@ Mode is read from the server's `xi.hardcore` playstyle (`RANDOM`); a character n
 | 23 | Accuracy+ | 25 | `subStat` | - |  |
 | 25 | Attack+ | 23 | `subStat` | - |  |
 | 31 | Evasion+ | 68 | `subStat` | - |  |
+| 35 | Magic Accuracy+ | 30 | `subStat` | - |  |
+| 133 | Magic Atk. Bonus+ | 28 | `subStat` | - | player (non-pet) variant |
 
 ### 4. Resists (status-ailment resistance)
 | id | Augment | mod | Scaling band | Weapon-only | Notes |

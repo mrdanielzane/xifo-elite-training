@@ -9,6 +9,10 @@ Dates are ISO (YYYY-MM-DD).
 ## [Unreleased]
 
 ### Known issues
+- **Weapon-damage augments can roll on grips (and similar) where they do nothing.** The weapon-DMG
+  category is allowed on any weapon-slot item, but a grip has no base damage, so a "DMG+8" roll on one
+  is inert. Intended behavior is to keep DMG augments but default them off for these cases. Deferred --
+  will address later.
 - **Junk / non-equipment items don't display augments.** Items whose flags lack the equipment bit
   `0x20` (e.g. Rusty Greatsword, flags `2052`) accept the augment data but the client renders nothing,
   so the item looks un-augmented. Real gear (flags `2084`) is unaffected. A future guard may reject such

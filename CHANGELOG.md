@@ -21,6 +21,16 @@ Dates are ISO (YYYY-MM-DD).
   randomized game mode; wiring up that mode's in-game selection is still in development. (Cursed
   augments can be exercised for testing via the `E.FORCE_CURSED` toggle in `elite_training_data.lua`.)
 
+## [1.0.4] - 2026-12-12
+
+### Added
+- **Magic Accuracy and Magic Attack Bonus are now possible augments.** Both join the sub-stat category
+  (alongside Accuracy+, Attack+, Evasion+) and scale with zone tier the same way. They reuse this build's
+  existing, server-wired augment ids -- Magic Accuracy = augment id 35 (mod 30), Magic Atk. Bonus =
+  augment id 133 (mod 28, player/non-pet variant) -- so no core `augments.sql` change was needed, and
+  the effect behaves identically to the physical sub-stats already shipping. Fills a gap for hybrid /
+  melee-mage builds (both stats existed on retail Fields of Valor and Abyssea augmented gear).
+
 ## [1.0.3] - 2026-12-12
 
 Fixes cursed (negative) augments, which were turning a drawback into a large **buff**.
@@ -135,7 +145,8 @@ fight the Elite NM -> open the brown casket -> gear returns augmented with a cha
   uses the casket (which needs the augment preview). Failed or timed-out fights refund the
   traded gear, gil, and seals.
 
-[Unreleased]: https://github.com/mrdanielzane/xifo-elite-training/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/mrdanielzane/xifo-elite-training/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.4
 [1.0.3]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.3
 [1.0.2]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.1

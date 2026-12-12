@@ -189,9 +189,11 @@ E.pool =
     -- 3. Sub stats
     subStat =
     {
-        { id = 23, mod = 25, label = 'Accuracy+', band = 'subStat' },
-        { id = 25, mod = 23, label = 'Attack+',   band = 'subStat' },
-        { id = 31, mod = 68, label = 'Evasion+',  band = 'subStat' },
+        { id =  23, mod = 25, label = 'Accuracy+',          band = 'subStat' },
+        { id =  25, mod = 23, label = 'Attack+',            band = 'subStat' },
+        { id =  31, mod = 68, label = 'Evasion+',           band = 'subStat' },
+        { id =  35, mod = 30, label = 'Magic Accuracy+',    band = 'subStat' },  -- mod 30 = MACC (augments.sql id 35)
+        { id = 133, mod = 28, label = 'Magic Atk. Bonus+',  band = 'subStat' },  -- mod 28 = MAB  (augments.sql id 133, player/non-pet)
     },
 
     -- 4. Resists -- only the ids VERIFIED consistent against the retail client DAT (Windower

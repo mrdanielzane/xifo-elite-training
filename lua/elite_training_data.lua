@@ -246,8 +246,16 @@ E.pool =
 -- power per the augment's mult so the displayed % matches the roll; the two mult=200 augments land
 -- on even %s only).
 -- 'resist' holds only the client-verified ids (176-180); see the resist block for why 181+ are omitted.
-E.NORMAL_POOLS = { 'weaponDmg', 'mainStat', 'subStat', 'resist', 'defensive' }                          -- cats 1-5
-E.RANDOM_POOLS = { 'weaponDmg', 'mainStat', 'subStat', 'resist', 'defensive', 'traitPct', 'traitFlat' }  -- cats 1-6
+-- NOTE (2026-12-12): 'resist' dropped from both pools as a PRECAUTION -- its id<->client-display mapping
+-- is UNVERIFIED on this build and we chose not to ship an unproven category. notes.md documents that
+-- resist ids 181+ are scrambled against the real client DAT, and we have NO in-game confirmation that
+-- even 176-180 render on proper (augment-capable) gear. (The test that first looked like a resist
+-- failure was later traced to a junk item -- rusty greatsword, flags 2052 -- that can't display ANY
+-- augment, so it proved nothing about resist either way.) The other categories are confirmed working
+-- in-game. Re-enable 'resist' only after an in-game test on REAL gear confirms 176-180 actually display
+-- (do not trust Windower's augments.lua mirror for this -- it disagrees with the client DAT here).
+E.NORMAL_POOLS = { 'weaponDmg', 'mainStat', 'subStat', 'defensive' }                          -- cats 1-4 (resist dropped, see note)
+E.RANDOM_POOLS = { 'weaponDmg', 'mainStat', 'subStat', 'defensive', 'traitPct', 'traitFlat' }  -- cats 1-6 (resist dropped, see note)
 
 -- Negative ("cursed") augments, used only by Random Playstyle at a low roll.  Each carries an
 -- explicit, small 'value' (already signed for its effect: DMG/stat downs are negative; Slow is

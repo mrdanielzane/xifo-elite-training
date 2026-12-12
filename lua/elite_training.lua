@@ -301,6 +301,8 @@ local CASKET_STATUS   = '[caskets]SPAWNSTATUS'   -- 0 DESPAWNED, 1 SPAWNED_CLOSE
 -- the exact augments are surfaced as a chat echo instead.
 local ELITE_CASKET_MODEL = 966
 
+local casketGen = 0   -- bumped per spawn; lets a reused casket slot invalidate a prior generation's leaked timers
+local nmGen     = 0   -- bumped per NM spawn; gives each pop's DEATH listener a unique name (reused slots)
 local function spawnEliteCasket(owner, zoneObj, pos, r)
     local caskets = zoneObj:queryEntitiesByName('Treasure_Casket') or {}
     if #caskets == 0 then
@@ -321,6 +323,12 @@ local function spawnEliteCasket(owner, zoneObj, pos, r)
         return nil                                  -- all slots busy; caller falls back
     end
 
+    npc:clearTimerQueue()   -- CRITICAL: drop any leaked timer from a PREVIOUS reward on this reused
+                            -- casket slot. Native removeChest() clears the queue before reuse; our
+                            -- claim/expiry path did not, so a prior pop's 300s expiry timer fired
+                            -- mid-fight on the NEXT reward and wiped its [elite]aug -> the claim then
+                            -- fell through to the native casket handler and returned the gear
+                            -- UNAUGMENTED while the examine echo still showed augments. (repeatability bug)
     npc:resetLocalVars()
     npc:setLocalVar('[caskets]PARTYID',   owner:getLeaderID())  -- only the owner may open it
     npc:setLocalVar('[caskets]MOBLVL',    E.tierLevel[r.tier] or 20)
@@ -336,7 +344,10 @@ local function spawnEliteCasket(owner, zoneObj, pos, r)
 
     -- Roll the reward's augments ONCE now and store them, so the examine-time preview and the
     -- hand-over are identical (no re-roll at claim). pw = packed power (exdata), sv = shown value.
+    casketGen = casketGen + 1
+    local gen = casketGen
     npc:setLocalVar('[elite]aug',    1)
+    npc:setLocalVar('[elite]gen',    gen)
     npc:setLocalVar('[elite]gearId', r.gearId)
     local rolled = E.rollAugments(r.tier, r.isRandom, r.isWeapon)
     npc:setLocalVar('[elite]naug',   #rolled)
@@ -356,9 +367,12 @@ local function spawnEliteCasket(owner, zoneObj, pos, r)
     npc:entityAnimationPacket(xi.animationString.STATUS_VISIBLE)
     npc:setModelId(ELITE_CASKET_MODEL)   -- 966 brown look / 965 blue; LOCKED stays 0 (no combo minigame)
 
-    -- retail caskets expire if left unopened
+    -- retail caskets expire if left unopened. Guarded by generation: a reused casket slot gets a new
+    -- [elite]gen, so a leaked expiry timer from a PRIOR reward (if clearTimerQueue ever misses) sees a
+    -- mismatched gen and no-ops instead of wiping the current reward.
     npc:timer((E.rules.chestTimeout or 300) * 1000, function(c)
-        if c:getLocalVar('[elite]aug') == 1 then
+        if c:getLocalVar('[elite]gen') == gen and c:getLocalVar('[elite]aug') == 1 then
+            c:clearTimerQueue()
             c:setUntargetable(true)
             c:setStatus(xi.status.DISAPPEAR)
             c:resetLocalVars()
@@ -410,6 +424,7 @@ local function eliteCasketFinish(player, option, chest)
     if ok then
         tell(player, 'Elite Training reward: your item returns AUGMENTED -- ' .. augString(shown))
         chest:setLocalVar('[elite]aug', 0)            -- claimed; stop the expiry from re-messaging
+        chest:clearTimerQueue()                       -- drop this casket's own pending expiry timer on claim (native pattern)
         chest:setUntargetable(true)
         chest:entityAnimationPacket(xi.animationString.STATUS_DISAPPEAR)
         chest:timer(2000, function(c)
@@ -663,6 +678,26 @@ xi.regime.bookOnTrade = function(player, npc, trade)
     local lvl            = E.tierLevel[tier] or 20
     local px, py, pz, pr = npc:getXPos(), npc:getYPos(), npc:getZPos(), npc:getRotPos()
 
+    -- Reward handler. IMPORTANT: this is attached via nm:addListener('DEATH', ...) with a UNIQUE name
+    -- AFTER spawn (below) -- NOT via the insertDynamicEntity `onMobDeath` field. That field proved
+    -- UNRELIABLE on a reused dynamic-entity slot: it fired on the FIRST elite pop in a zone but was
+    -- silently skipped on the SECOND (the NM died -- the native spawn_casket mixin's own DEATH listener
+    -- still fired -- but our field callback never ran, so the gear was consumed with no reward casket).
+    -- The mixin uses addListener and fires every pop; mirroring it with a per-pop name fixes the repeat bug.
+    local function onEliteNMDeath(mobArg, playerArg)
+        if resolved then return end
+        resolved = true
+        -- GEAR needs the casket (it shows the augmented-item preview). GIL/SEAL have nothing to
+        -- preview, so pay them out DIRECTLY and reliably here. Only fall back to a chest if the seal
+        -- payout can't fit in the player's bags right now.
+        if reward.mode == 'gear' then
+            spawnRewardChest(player, zoneObj, mobArg:getPos(), reward)
+        elseif not deliverReward(player, reward) then
+            spawnRewardChest(player, zoneObj, mobArg:getPos(), reward)  -- bags full: claim via chest
+        end
+        npc:timer((E.rules.parchmentReturnDelay or 60) * 1000, function() showParchment() end)
+    end
+
     local nm = zoneObj:insertDynamicEntity({
         objtype               = xi.objType.MOB,
         allegiance            = xi.allegiance.MOB,
@@ -677,20 +712,6 @@ xi.regime.bookOnTrade = function(player, npc, trade)
         maxLevel              = lvl,
         releaseIdOnDisappear  = true,
         specialSpawnAnimation = true,
-        onMobDeath = function(mobArg, playerArg)
-            if resolved then return end
-            resolved = true
-            -- GEAR needs the casket (it shows the augmented-item preview). GIL/SEAL have nothing to
-            -- preview, so pay them out DIRECTLY and reliably here -- spawning a fresh dynamic chest
-            -- entity for them was flaky on a repeat pop (NM died, no reward). Only fall back to a
-            -- chest if the seal payout can't fit in the player's bags right now.
-            if reward.mode == 'gear' then
-                spawnRewardChest(player, zoneObj, mobArg:getPos(), reward)
-            elseif not deliverReward(player, reward) then
-                spawnRewardChest(player, zoneObj, mobArg:getPos(), reward)  -- bags full: claim via chest
-            end
-            npc:timer((E.rules.parchmentReturnDelay or 60) * 1000, function() showParchment() end)
-        end,
     })
 
     if not nm then
@@ -703,6 +724,8 @@ xi.regime.bookOnTrade = function(player, npc, trade)
     nm:setLocalVar('[elite]nm', 1)   -- mark so the ambient "casket on any kill" systems skip this NM
     nm:setMobMod(xi.mobMod.NO_DROPS, 1)
     nm:spawn()
+    nmGen = nmGen + 1
+    nm:addListener('DEATH', 'ELITE_REWARD_' .. nmGen, onEliteNMDeath)  -- RELIABLE per-pop death hook (see note above)
     nm:updateClaim(player)        -- the fight is yours
     nm:addEnmity(player, 1, 1000) -- make sure it engages the trader at once
     hideParchment()               -- NM is up: hide the parchment until ~60s after it dies

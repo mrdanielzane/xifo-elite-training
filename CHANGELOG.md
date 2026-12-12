@@ -8,7 +8,52 @@ Dates are ISO (YYYY-MM-DD).
 
 ## [Unreleased]
 
-Nothing yet. New fixes land here before the next tagged release.
+### Known issues
+- **Cursed / negative augments render wrong.** A negative potency (e.g. VIT-2) is packed as a raw
+  negative value into the augment's 5-bit power field, which is unsigned; `-2` wraps to `30` and the
+  client shows **VIT+31** instead of a drawback. Negative potencies cannot be represented on the same
+  stat id this way. Fix pending (see investigation notes). Until then, Random Playstyle's cursed rolls
+  are cosmetically/mechanically wrong.
+- **Junk / non-equipment items don't display augments.** Items whose flags lack the equipment bit
+  `0x20` (e.g. Rusty Greatsword, flags `2052`) accept the augment data but the client renders nothing,
+  so the item looks un-augmented. Real gear (flags `2084`) is unaffected. A future guard may reject such
+  items at the trade.
+
+## [1.0.2] - 2026-12-12
+
+Reliability release. Fixes the headline bug where a **second (and later) Elite Training redeem in the
+same zone silently failed** -- the NM died, the traded gear was consumed, and no reward casket appeared.
+Two independent defects both contributed; both are fixed. Verified in-game with repeated back-to-back
+pops delivering augmented gear every time.
+
+### Fixed
+- **Repeat redeem lost the reward (defect 1 of 2 -- leaked casket timer).** The reward casket reuses the
+  zone's native `Treasure_Casket` entities. On spawn it queued a ~300s "expire if unopened" timer that,
+  when it fired, wiped the casket (`[elite]aug -> 0` + `resetLocalVars`). On claim/despawn the code reset
+  the casket's vars but **never cleared its timer queue** (the native `removeChest` does). Because the NM
+  always dies at the same parchment spot, the next pop reused the **same casket entity** -- and the
+  previous pop's still-queued 300s timer would fire mid-fight on the *new* reward and wipe its
+  `[elite]aug`. With the flag cleared, the claim fell through to the stock casket handler, which hands
+  back the plain traded item -- so the examine echo showed augments but the delivered gear was bare (and
+  on a later variant, no brown casket at all). **Fix:** call `clearTimerQueue()` when a casket slot is
+  reused *and* on claim (matching the native pattern), plus stamp each spawn with an incrementing
+  `[elite]gen` and guard the expiry timer on it, so a stale timer from a prior generation no-ops instead
+  of wiping a live reward.
+- **Repeat redeem lost the reward (defect 2 of 2 -- unreliable death hook).** The NM's reward handler was
+  attached via the `onMobDeath` **field** of `insertDynamicEntity`. That field fires for the *first*
+  dynamically-spawned NM in a zone but is **silently skipped on a reused entity slot** -- confirmed by
+  trace: on the second pop the mob died and the native `spawn_casket` mixin's own `DEATH` listener fired,
+  but our field callback never ran, so the reward path was never reached. **Fix:** attach the reward
+  handler the way the mixin does -- `nm:addListener('DEATH', 'ELITE_REWARD_<n>', ...)` with a unique name
+  per pop -- which fires reliably on every pop regardless of entity-slot reuse.
+
+### Changed
+- **Dropped the `resist` augment category** (ids 176-180) from both the Normal and Random pools as a
+  precaution. Its augment-id <-> client-display mapping is unverified on this build: `notes.md` already
+  documents that ids 181+ are scrambled against the real client DAT, and there is no in-game confirmation
+  that even 176-180 render on augment-capable gear. The remaining categories are confirmed rendering
+  in-game. Resist can be restored once a real-gear test confirms the ids display (the Windower
+  `augments.lua` mirror disagrees with this client's DAT and must not be trusted for it).
 
 ## [1.0.1] - 2026-12-05
 
@@ -64,6 +109,7 @@ fight the Elite NM -> open the brown casket -> gear returns augmented with a cha
   uses the casket (which needs the augment preview). Failed or timed-out fights refund the
   traded gear, gil, and seals.
 
-[Unreleased]: https://github.com/mrdanielzane/xifo-elite-training/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/mrdanielzane/xifo-elite-training/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.0

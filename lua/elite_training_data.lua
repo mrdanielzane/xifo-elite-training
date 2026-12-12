@@ -257,17 +257,32 @@ E.pool =
 E.NORMAL_POOLS = { 'weaponDmg', 'mainStat', 'subStat', 'defensive' }                          -- cats 1-4 (resist dropped, see note)
 E.RANDOM_POOLS = { 'weaponDmg', 'mainStat', 'subStat', 'defensive', 'traitPct', 'traitFlat' }  -- cats 1-6 (resist dropped, see note)
 
--- Negative ("cursed") augments, used only by Random Playstyle at a low roll.  Each carries an
--- explicit, small 'value' (already signed for its effect: DMG/stat downs are negative; Slow is
--- a positive magnitude because the Slow mod is itself detrimental).
+-- Negative ("cursed") augments, used only by Random Playstyle at a low roll.  Each uses the client's
+-- dedicated STAT-DOWN augment id (whose augments.sql row carries value = -1, so the server applies the
+-- mod as a PENALTY) paired with a small POSITIVE magnitude -- the SAME pattern the 'defensive' category
+-- uses and which is confirmed to render.
+--
+-- Do NOT store a negative 'value' here. The augment potency field is a 5-bit UNSIGNED integer, so a
+-- negative wraps around (e.g. -2 -> +31): the "cursed" roll then becomes a huge BUFF instead of a
+-- penalty -- the VIT-2 => VIT+31 exploit players reported. The stat-UP ids are 512/513/514; the
+-- stat-DOWN ids (used here) are 519/520/521. id 46 is itself the DMG-down augment (augments.sql
+-- value=-1), so it also takes a positive magnitude. (Verify the client renders 519-521 as "STR/DEX/VIT
+-- -N" in-game before trusting -- same caveat as resist; the defensive down-ids make it likely good.)
 E.negativePool =
 {
-    { id =  46, mod = 287, label = 'DMG-',  value = -1 },  -- weapon damage down
-    { id = 512, mod =   8, label = 'STR-',  value = -2 },
-    { id = 513, mod =   9, label = 'DEX-',  value = -2 },
-    { id = 514, mod =  10, label = 'VIT-',  value = -2 },
-    { id =  50, mod = 384, label = 'Slow+', value =  1 },  -- Slow mod is itself bad
+    { id =  46, mod = 287, label = 'DMG-',  value = 1 },  -- DMG down (id 46, augments.sql value=-1)
+    { id = 519, mod =   8, label = 'STR-',  value = 2 },  -- STR down (was 512 = STR-UP id + negative = the bug)
+    { id = 520, mod =   9, label = 'DEX-',  value = 2 },  -- DEX down (was 513)
+    { id = 521, mod =  10, label = 'VIT-',  value = 2 },  -- VIT down (was 514)
+    { id =  50, mod = 384, label = 'Slow+', value = 1 },  -- Slow (Haste-down id 50); positive magnitude already correct
 }
+
+-- [TESTING TOGGLE] Force EVERY Random-Playstyle augment to roll cursed, so the stat-down augments can be
+-- verified without waiting on the 8% natural chance. Flip to true ONLY for a test session, then back to
+-- false. Requirements to see it: use Random Playstyle mode, on augment-capable gear (e.g. a bronze cap --
+-- NOT a rusty item). The cursed system stays fully wired regardless of this flag; this only changes the
+-- roll frequency. Has no effect in Normal mode (cursed augments are Random-only).
+E.FORCE_CURSED = false
 
 -----------------------------------
 -- Scaling bands.  Value is rolled between [lo, hi], each linearly interpolated from the

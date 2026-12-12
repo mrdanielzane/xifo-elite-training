@@ -4,8 +4,15 @@ A custom endgame augment-grind for **XI Forever Offline** (and any LandSandBoat 
 private server). It turns the inert **Field Parchment** NPC that already sits in every
 Fields of Valor zone into a repeatable boss-fight that augments your own gear.
 
-> **Status:** shipping. End-to-end verified in-game on XI Forever Offline (trade gear →
-> fight the Elite NM → claim the brown casket → gear returns augmented with a chat echo).
+> **Status: in active development.** The core loop (trade gear → fight the Elite NM → claim the
+> brown casket → gear returns augmented with a chat echo), repeatable redeems, and cursed augments
+> are all verified working in-game on XI Forever Offline — but this mod is **still being developed**
+> and may have rough edges.
+>
+> **⚠️ USE AT YOUR OWN RISK — you can lose the item you trade.** The gear you hand to the Field
+> Parchment is consumed the moment the fight begins. If you die, the server restarts mid-fight, your
+> bags are full when the reward is handed back, or you hit a bug, **that item can be lost and not
+> returned.** Do not trade anything you are not willing to lose.
 
 ---
 

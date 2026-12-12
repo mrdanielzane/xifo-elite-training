@@ -68,9 +68,14 @@ for _ in range(4000):
     ids = [int(a.id) for a in out]
     ok(len(ids) == len(set(ids)), "normal: duplicate augment id")
 
-neg = False
+# Cursed augments are identified by augment id (the stat-DOWN ids in E.negativePool), NOT by a
+# negative value. The fix stores a POSITIVE magnitude on a down-id (e.g. VIT- = id 521, value 2) so
+# the 5-bit unsigned potency field never wraps (-2 -> +31). Assert cursed augments both roll in
+# random mode AND are always positive -- a non-positive one would reintroduce the wrap bug.
+cursed_ids = set(int(e.id) for e in list(E.negativePool.values()))
+curs = False
 def vals(tier, n=3000):
-    global neg; out = []
+    global curs; out = []
     for _ in range(n):
         lst = list(E.rollAugments(tier, True).values())
         ok(1 <= len(lst) <= 4, f"random count {len(lst)} out of 1..4 (tier {tier})")
@@ -78,16 +83,18 @@ def vals(tier, n=3000):
         ok(len(ids) == len(set(ids)), "random: duplicate augment id")
         for a in lst:
             v = int(a.value); out.append(v)
-            if v < 0: neg = True
+            if int(a.id) in cursed_ids:
+                curs = True
+                ok(v > 0, f"cursed augment id {int(a.id)} value {v} not positive (5-bit wrap risk)")
     return out
 p0 = statistics.mean([abs(x) for x in vals(0)])
 p7 = statistics.mean([abs(x) for x in vals(7)])
 ok(p7 > p0 * 1.5, f"scaling weak: tier0={p0:.2f} tier7={p7:.2f}")
-ok(neg, "random mode produced no negative augment in 6000 rolls")
+ok(curs, "random mode produced no cursed augment in 6000 rolls")
 
 print(f"checks: {checks}  |  tier zone counts: {dict(sorted(tc.items()))}")
 print(f"random scaling: tier0 mean|v|={p0:.2f}  tier7 mean|v|={p7:.2f}  (x{p7/p0:.1f})")
-print(f"negative augment observed: {neg}")
+print(f"cursed augment observed: {curs}")
 if fails:
     print(f"\n{len(fails)} FAILURES:")
     for m in fails[:25]: print("  -", m)

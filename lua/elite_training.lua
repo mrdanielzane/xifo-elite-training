@@ -58,7 +58,10 @@ for _, e in ipairs(E.negativePool) do labelById[e.id] = e.label end
 -- mult 200 -> x2). So to DISPLAY value v we store power = round(v/scale) - 1, and the real displayed
 -- value is (power+1)*scale (which may round v for the x2 augments). Returns packedValue, shownValue.
 local function packAug(id, v)
-    if v <= 0 then return v, v end                    -- negative/cursed augments: separate encoding
+    -- v is always a POSITIVE magnitude now (cursed/stat-down augments carry the "down" id + a positive
+    -- value; see E.negativePool). The old `if v <= 0 then return v, v` shortcut stored a raw negative
+    -- into the 5-bit unsigned potency field, which wrapped (-2 -> +31) and turned a penalty into a buff.
+    -- The power < 0 clamp below is kept as a backstop so any stray negative pins to magnitude 1, never wraps.
     local scale = (multById[id] or 0) >= 200 and (multById[id] / 100) or 1
     local power = math.floor(v / scale + 0.5) - 1
     if power < 0  then power = 0  end
@@ -156,7 +159,9 @@ function E.rollAugments(tier, isRandom, isWeapon)
     while #out < count and guard < 40 do
         guard = guard + 1
 
-        local cursed = isRandom and (math.random(1, 100) <= E.rules.negativeChancePct)
+        -- FORCE_CURSED overrides the mode gate too, so cursed augments can be verified from NORMAL mode
+        -- (the only mode currently reachable in-game). The natural 8% chance still applies to Random only.
+        local cursed = E.FORCE_CURSED or (isRandom and math.random(1, 100) <= E.rules.negativeChancePct)
         local entry, value
 
         if cursed then

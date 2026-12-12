@@ -9,15 +9,37 @@ Dates are ISO (YYYY-MM-DD).
 ## [Unreleased]
 
 ### Known issues
-- **Cursed / negative augments render wrong.** A negative potency (e.g. VIT-2) is packed as a raw
-  negative value into the augment's 5-bit power field, which is unsigned; `-2` wraps to `30` and the
-  client shows **VIT+31** instead of a drawback. Negative potencies cannot be represented on the same
-  stat id this way. Fix pending (see investigation notes). Until then, Random Playstyle's cursed rolls
-  are cosmetically/mechanically wrong.
 - **Junk / non-equipment items don't display augments.** Items whose flags lack the equipment bit
   `0x20` (e.g. Rusty Greatsword, flags `2052`) accept the augment data but the client renders nothing,
   so the item looks un-augmented. Real gear (flags `2084`) is unaffected. A future guard may reject such
   items at the trade.
+- **Random Playstyle mode is not yet selectable in-game.** The cursed-augment roll is gated to the
+  randomized game mode; wiring up that mode's in-game selection is still in development. (Cursed
+  augments can be exercised for testing via the `E.FORCE_CURSED` toggle in `elite_training_data.lua`.)
+
+## [1.0.3] - 2026-12-12
+
+Fixes cursed (negative) augments, which were turning a drawback into a large **buff**.
+
+### Fixed
+- **Cursed augments gave a huge positive bonus instead of a penalty (e.g. "VIT-2" became VIT+31).**
+  The cursed pool took a stat's **plus** augment id (STR+ = 512, DEX+ = 513, VIT+ = 514) and tried to
+  subtract by storing a **negative** potency. The augment potency field is a **5-bit unsigned** integer,
+  so a negative value wraps around (`-2` -> `30`, shown as `+31`) -- and because the id was the *plus*
+  variant, the server applied a big positive bonus. Reported in-game as "VIT -4294967294" readouts that
+  resolved to VIT+31.
+  **Fix:** use the dedicated **stat-DOWN augment ids** (STR- = 519, DEX- = 520, VIT- = 521; DMG- = 46)
+  with a **positive magnitude**. Each down id's `augments.sql` row carries `value = -1`, so the server
+  applies the mod as a real penalty, and the client renders it as "VIT -2". This mirrors the pattern the
+  `defensive` (damage-taken %) augments already used successfully. Also removed the raw-negative shortcut
+  in `packAug` that produced the wrap; the existing `power < 0` clamp remains as a backstop so any stray
+  negative pins to magnitude 1 rather than wrapping. Verified in-game: a bronze cap rolled a real
+  **VIT -2**.
+
+### Added
+- **`E.FORCE_CURSED` testing toggle** (`elite_training_data.lua`, default `false`). When `true`, every
+  roll is forced cursed and the normal mode gate is bypassed, so cursed augments can be verified without
+  waiting on the natural 8% chance or needing the randomized mode. Leave it `false` for normal play.
 
 ## [1.0.2] - 2026-12-12
 
@@ -109,7 +131,8 @@ fight the Elite NM -> open the brown casket -> gear returns augmented with a cha
   uses the casket (which needs the augment preview). Failed or timed-out fights refund the
   traded gear, gil, and seals.
 
-[Unreleased]: https://github.com/mrdanielzane/xifo-elite-training/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/mrdanielzane/xifo-elite-training/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.3
 [1.0.2]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mrdanielzane/xifo-elite-training/releases/tag/v1.0.0

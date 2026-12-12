@@ -126,12 +126,32 @@ Each cell is the **value range** rolled at that chapter:
 
 *(Trait bands never appear in Normal mode.)*
 
+### Tier map — which zone is which tier
+
+The tier comes from the zone whose Field Parchment you use. Higher tier = a higher-level Elite NM
+(tougher to kill, but better augment ranges). The value table above is indexed by this tier
+(Introduction = Tier 0 ... Chapter 7 = Tier 7).
+
+| Tier | Elite NM level | Zones (where the Field Parchment is) |
+|---:|:---:|---|
+| 0 | 12 | North Gustaberg, South Gustaberg, West Ronfaure, East Ronfaure, West Sarutabaruta, East Sarutabaruta |
+| 1 | 20 | La Theine Plateau, Konschtat Highlands, Tahrongi Canyon, Buburimu Peninsula, Valkurm Dunes |
+| 2 | 30 | Jugner Forest, Meriphataud Mountains, Pashhow Marshlands, Qufim Island |
+| 3 | 40 | Batallia Downs, Rolanberry Fields, Sauromugue Champaign, Beaucedine Glacier |
+| 4 | 50 | Xarcabard, Behemoth's Dominion |
+| 5 | 60 | Eastern Altepa Desert, Yuhtunga Jungle, The Sanctuary of Zi'Tah |
+| 6 | 70 | Western Altepa Desert, Yhoator Jungle, Cape Teriggan, Ro'Maeve |
+| 7 | 78 | Valley of Sorrows, Ru'Aun Gardens |
+
+Each reward rolls **1-3 augments** (small chance of a 4th in randomized mode). In randomized mode there
+is also an **~8% chance one augment is cursed** (a drawback). `Weapon DMG+` rolls on weapons only.
+
 ## 5. How the value becomes the number you see
 The client renders an augment as **`(power + 1) x scale`**, where `scale = mult/100` (mult `0` or `100` -> x1; mult `200` -> x2). So to display a value `v` the engine stores `power = round(v/scale) - 1`, and the true displayed value is `(power+1) x scale`:
 - **Most augments** (mult 0): stored `power = v-1`, so the item shows exactly the rolled value.
 - **`Physical/Magic Damage Taken`** (mult 200): shown in **x2 steps**, so they land on **even percentages only** — a roll of 7 displays as 8, a roll of 6 as 6.
 - **Defensive augments** read as a reduction and are echoed as **`-N%`** (e.g. `Magic Damage Taken -8%`).
-- **Cursed augments** keep their explicit signed value (e.g. `STR-2`).
+- **Cursed augments** use the stat's dedicated **DOWN** augment id with a *positive* magnitude (e.g. VIT- = id 521), so the server applies a real penalty and the client displays it as a minus (e.g. `VIT -2`). They are never stored as a negative value (a negative would wrap in the 5-bit field and show as a huge `+31` bonus).
 
 The chat echo on claim uses these **displayed** values, so the message always matches the item exactly.
 

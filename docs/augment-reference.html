@@ -122,7 +122,7 @@ value.</li>
 <li><b>Physical / Magic Damage Taken</b> (mult 200): shown in <b>&times;2 steps</b> &mdash; <b>even
 percentages only</b> (a roll of 7 displays as 8).</li>
 <li><b>Defensive</b> augments read as a reduction, echoed as <b><code>-N%</code></b>.</li>
-<li><b>Cursed</b> augments keep their explicit signed value (<code>STR-2</code>).</li>
+<li><b>Cursed</b> augments use the stat's dedicated <b>DOWN</b> augment id with a <i>positive</i> magnitude (e.g. VIT&minus; = id 521), so the server applies a real penalty and the client shows a minus (<code>VIT -2</code>). They are never stored negative &mdash; a negative wraps in the 5-bit field and would show as a huge <code>+31</code> bonus.</li>
 </ul>
 <p>The claim echo uses these <i>displayed</i> values, so chat always matches the item.</p></div>
 
